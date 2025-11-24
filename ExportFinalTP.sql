@@ -1,8 +1,8 @@
--- MySQL dump 10.13  Distrib 8.0.43, for Linux (x86_64)
+-- MySQL dump 10.13  Distrib 8.0.38, for Win64 (x86_64)
 --
 -- Host: 127.0.0.1    Database: tpfinal_micelitabuada
 -- ------------------------------------------------------
--- Server version	8.0.43-0ubuntu0.24.04.2
+-- Server version	8.0.39
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -30,7 +30,7 @@ CREATE TABLE `alerta_stock` (
   PRIMARY KEY (`idAlerta`),
   KEY `idIngrediente` (`idIngrediente`),
   CONSTRAINT `Alerta_Stock_ibfk_1` FOREIGN KEY (`idIngrediente`) REFERENCES `ingredientes` (`idIngrediente`)
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -39,7 +39,7 @@ CREATE TABLE `alerta_stock` (
 
 LOCK TABLES `alerta_stock` WRITE;
 /*!40000 ALTER TABLE `alerta_stock` DISABLE KEYS */;
-INSERT INTO `alerta_stock` VALUES (1,2,'2025-10-24 11:27:27','Stock bajo: Carne vacuna (25 unidades restantes, mínimo 30)'),(2,3,'2025-10-24 11:27:27','Stock bajo: Queso cheddar (10 unidades restantes, mínimo 15)'),(3,7,'2025-10-24 11:27:27','Stock bajo: Pollo grillado (8 unidades restantes, mínimo 10)');
+INSERT INTO `alerta_stock` VALUES (4,11,NULL,'Stock bajo: Manteca (20 disponibles)');
 /*!40000 ALTER TABLE `alerta_stock` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -279,15 +279,12 @@ CREATE TABLE `producto` (
   `precio` float DEFAULT NULL,
   `imagen` varchar(255) DEFAULT NULL,
   `disponible` tinyint(1) DEFAULT '1',
-  `id_categoria` int DEFAULT NULL,
-  `id_restaurante` int DEFAULT NULL,
-  `stock` int DEFAULT NULL,
   PRIMARY KEY (`idProducto`),
   KEY `idRestaurante` (`idRestaurante`),
   KEY `idCategoria` (`idCategoria`),
   CONSTRAINT `Producto_ibfk_1` FOREIGN KEY (`idRestaurante`) REFERENCES `restaurante` (`idRestaurante`),
   CONSTRAINT `Producto_ibfk_2` FOREIGN KEY (`idCategoria`) REFERENCES `categoria` (`idCategoria`)
-) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -296,7 +293,7 @@ CREATE TABLE `producto` (
 
 LOCK TABLES `producto` WRITE;
 /*!40000 ALTER TABLE `producto` DISABLE KEYS */;
-INSERT INTO `producto` VALUES (1,1,1,'Pizza Margarita','Pizza con salsa de tomate, mozzarella y albahaca.',2500,'pizza_margarita.jpg',1,NULL,NULL,10),(2,1,2,'Gaseosa Cola 500ml','Bebida refrescante con gas.',800,'gaseosa_cola.jpg',1,NULL,NULL,NULL),(3,2,3,'Hamburguesa Clásica','Pan, carne, queso, lechuga y tomate.',3000,'hamburguesa_clasica.jpg',1,NULL,NULL,NULL),(4,2,4,'Brownie con helado','Brownie de chocolate con una bocha de helado.',1500,'brownie_helado.jpg',1,NULL,NULL,NULL);
+INSERT INTO `producto` VALUES (1,1,1,'Pizza Margarita','Descripción pendiente',16000,'pizza_margarita.jpg',1),(2,1,2,'Gaseosa Cola 500ml','Descripción pendiente',2300,'gaseosa_cola.jpg',1),(3,1,3,'Hamburguesa Clásica','Descripción pendiente',15000,'hamburguesa_clasica.jpg',1),(4,1,4,'Brownie con helado','Descripción pendiente',7800,'brownie_helado.jpg',1);
 /*!40000 ALTER TABLE `producto` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -446,77 +443,6 @@ END */ ;;
 /*!50003 SET collation_connection  = @saved_col_connection */ ;;
 DELIMITER ;
 /*!50106 SET TIME_ZONE= @save_time_zone */ ;
-
---
--- Dumping routines for database 'tpfinal_micelitabuada'
---
-/*!50003 DROP PROCEDURE IF EXISTS `GananciasSemanales` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `GananciasSemanales`(IN p_idRestaurante INT, IN p_fechaDesde DATE, IN p_fechaHasta DATE)
-BEGIN
-    SELECT CONCAT(YEAR(p.fechaPedido), '-', WEEK(p.fechaPedido, 1)) AS periodo_semana,
-	SUM(p.total) AS monto_total FROM pedido p WHERE p.idRestaurante = p_idRestaurante
-	AND p.fechaPedido BETWEEN p_fechaDesde AND p_fechaHasta AND p.estado = 'entregado'
-    GROUP BY periodo_semana ORDER BY periodo_semana;
-END ;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `MasVendidos` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `MasVendidos`(IN p_idRestaurante INT, IN p_fechaInicio DATETIME, IN p_fechaFin DATETIME)
-BEGIN
-    SELECT producto.nombre AS Producto, SUM(detallepedido.cantidad) AS cantidad_vendida,
-        SUM(detallepedido.subtotal) AS ganancia_generada FROM detallepedido JOIN producto ON detallepedido.idProducto
-        = producto.idProducto JOIN pedido ON detallepedido.idPedido = pedido.idPedido WHERE pedido.idRestaurante =
-        p_idRestaurante AND pedido.fechaPedido BETWEEN p_fechaInicio AND p_fechaFin AND pedido.estado != "cancelado" 
-        GROUP BY producto.idProducto ORDER BY cantidad_vendida DESC LIMIT 10;
-END ;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
-/*!50003 DROP PROCEDURE IF EXISTS `TiempoPromedioEspera` */;
-/*!50003 SET @saved_cs_client      = @@character_set_client */ ;
-/*!50003 SET @saved_cs_results     = @@character_set_results */ ;
-/*!50003 SET @saved_col_connection = @@collation_connection */ ;
-/*!50003 SET character_set_client  = utf8mb4 */ ;
-/*!50003 SET character_set_results = utf8mb4 */ ;
-/*!50003 SET collation_connection  = utf8mb4_0900_ai_ci */ ;
-/*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
-/*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION' */ ;
-DELIMITER ;;
-CREATE DEFINER=`root`@`localhost` PROCEDURE `TiempoPromedioEspera`(IN p_idRestaurante INT, IN p_mes CHAR(7)/*formato YYYY-MM*/ ,OUT p_promedio DOUBLE)
-BEGIN
-    SELECT ROUND(AVG(TIMESTAMPDIFF(MINUTE, pedido.fechaPedido, pedido.fechaEntrega)), 2) 
-    INTO p_promedio FROM pedido WHERE pedido.idRestaurante = p_idRestaurante
-	AND pedido.estado = 'entregado' AND pedido.fechaEntrega IS NOT NULL
-    AND DATE_FORMAT(pedido.fechaPedido, '%Y-%m') = p_mes;
-END ;;
-DELIMITER ;
-/*!50003 SET sql_mode              = @saved_sql_mode */ ;
-/*!50003 SET character_set_client  = @saved_cs_client */ ;
-/*!50003 SET character_set_results = @saved_cs_results */ ;
-/*!50003 SET collation_connection  = @saved_col_connection */ ;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
@@ -527,4 +453,4 @@ DELIMITER ;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2025-11-17 12:29:26
+-- Dump completed on 2025-11-24 19:02:01
